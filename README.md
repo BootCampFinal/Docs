@@ -96,6 +96,7 @@ PR이 있는 레포 폴더에서 `/mijeong-pr-review #PR번호`라고 적는다.
 
 - 브랜치 이름: `feature/이슈번호-짧은-이름`, `fix/이슈번호-짧은-이름`. 문서는 `docs/`, 설정은 `chore/`로 시작한다. 이슈번호는 Docs 이슈의 번호다.
 - 작업 브랜치는 최신 `develop`에서 만들고, PR도 `develop`으로 올린다. 세 레포의 기본 브랜치가 `develop`이다.
+- 머지하기 전에 최신 `develop`을 내 브랜치에 합치고 다시 검증한다. 머지한 작업 브랜치는 지운다. `develop`과 `main`은 지우지 않는다.
 - `main`에는 `develop`만 PR로 합친다. 다른 브랜치에서 올리면 `pr-check`가 실패한다.
 - `develop`과 `main`에는 바로 push하지 않는다. 세 레포 모두 GitHub에서 두 브랜치의 보호를 켠다.
 - PR은 작성자가 아닌 한 명이 확인한다.
