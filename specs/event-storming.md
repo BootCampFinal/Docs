@@ -262,5 +262,4 @@ flowchart TB
 | 고칠 곳 | 내용 |
 |---|---|
 | Backend 이슈 | 변경 기록(E-39, P-18, P-19)의 이슈가 아직 없다 |
-| Backend 레포 | 「4계층 구조 검사로 바꾸기」 이슈에서 `structure_check.py`를 `ArchitectureTest`로 바꾸고, `build.gradle`에 ArchUnit과 Lombok을 더한다. `CLAUDE.md`의 검사 안내도 고친다 |
-| 이슈 양식 | 세 레포의 `feature.md`에 적힌 폴더 예시(`room.api`) |
+| Frontend 레포 | 이슈 양식 `feature.md`에 적힌 옛 폴더 예시(`room.api`) |

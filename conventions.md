@@ -79,7 +79,7 @@ com.mijeong.trip
 
 1. **안쪽은 바깥을 모른다.** (자동) `domain`은 다른 계층과 Spring, JPA를 모른다. `application`은 `infrastructure`, `presentation`, JPA를 모른다. `presentation`은 `domain/model`, `domain/repository`, `infrastructure`를 모른다.
 2. **다른 기능은 `application/usecase`와 `domain/event`로만 안다.** (자동) 다른 기능을 아는 코드는 `infrastructure`에만 둔다. `state`의 `application`과, `trip`이 `room`의 `TripPlanPort`를 구현하는 것만 예외다.
-3. **위 표의 방향으로만 부른다.** (자동) 새 기능이나 방향이 필요하면 이 표와 검사를 함께 고친다.
+3. **위 표에 있는 기능과 방향만 쓴다.** (자동) 표에 없는 기능 폴더, 네 계층이 아닌 폴더(예: `trip/util`), 두지 않기로 한 계층도 막는다. 새 기능, 계층, 방향이 필요하면 이 문서와 검사를 함께 고친다.
 4. **도메인 클래스와 JPA 클래스를 나눈다.** 서로 바꾸는 곳은 `RepositoryAdapter` 하나다. `infrastructure/persistence`의 클래스에는 `public`을 붙이지 않는다. `View`에는 도메인의 enum 대신 글자를 담는다.
 5. **값은 뜻이 있는 메서드로 바꾼다.** (자동) 예: `changeMemo()`. public setter를 두지 않는다. Lombok은 쓰되 `@Setter`와 `@Data`는 쓰지 않는다.
 6. **회의실을 바꾸는 트랜잭션은 회의실 줄부터 잠근다.** 잠그기 전에 회의실이나 일행을 엔티티로 읽지 않는다. JPA가 기억해 둔 옛 값을 돌려줄 수 있다. 초대 코드로 입장할 때는 회의실 번호만 읽고 잠근 다음에 나머지를 읽는다 (T-22).
@@ -173,7 +173,7 @@ src/
 
 둘 다 CI의 `test`에서 실행한다.
 
-**Backend:** ArchUnit으로 만든 `ArchitectureTest`가 확인한다. 아직 없다. 지금의 `structure_check.py`는 전 구조(`api` 폴더) 기준이라 새 구조의 코드를 막으므로, 첫 기능 코드보다 먼저 `ArchitectureTest`로 바꾼다.
+**Backend:** ArchUnit으로 만든 `src/test/java/com/mijeong/ArchitectureTest.java`가 확인한다. 전체 테스트에 들어 있다. 내 PC에서 이것만 볼 때는 레포 폴더에서 `.\gradlew.bat test --tests "*ArchitectureTest"`로 실행하고, MySQL은 없어도 된다.
 
 **Frontend:** `.github/scripts/structure_check.py`가 import를 읽어 확인한다. 내 PC에서는 레포 폴더에서 `python .github/scripts/structure_check.py`로 실행한다. Windows에서 `python`이 안 되면 `py`를 쓴다.
 
