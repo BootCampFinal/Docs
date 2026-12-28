@@ -1,6 +1,6 @@
 ---
 name: mijeong-issue-writer
-description: '미정(美定) 여행플래너의 마일스톤, 기능, 버그를 docs의 규칙과 명세에 맞춰 GitHub 이슈로 나누고, 확인받은 뒤 Docs 레포에 올린다. "이슈 만들어줘", "M1 이슈로 나눠줘", "F-ROOM-01 이슈 써줘", "이 버그 이슈로 올려줘"처럼 이슈 작성을 요청하면 사용한다. 이슈를 코드로 만들 때는 코드 레포의 mijeong-issue-coder를 쓴다.'
+description: '미정(美定) 여행플래너의 마일스톤, 기능, 버그를 docs의 규칙과 명세에 맞춰 GitHub 이슈로 나누고, 확인받은 뒤 Backend나 Frontend 레포에 올린다. "이슈 만들어줘", "M1 이슈로 나눠줘", "F-ROOM-01 이슈 써줘", "이 버그 이슈로 올려줘"처럼 이슈 작성을 요청하면 사용한다. 이슈를 코드로 만들 때는 코드 레포의 mijeong-issue-coder를 쓴다.'
 ---
 
 # 미정 이슈 만들기
