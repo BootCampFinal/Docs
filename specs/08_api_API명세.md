@@ -477,7 +477,7 @@ JSON을 돌려주지 않고 그 서비스의 로그인 화면으로 옮긴다. �
 }
 ```
 
-바뀐 것이 없으면 아래만 보낸다 (T-43). 접속한 사람은 버전과 상관없이 바뀌므로 늘 넣는다.
+바뀐 것이 없으면 `changed`, `version`, `onlineMemberIds`만 채우고 나머지 칸은 `null`로 보낸다 (T-43). 화면은 이때 가지고 있던 내용을 그대로 둔다. 접속한 사람은 버전과 상관없이 바뀌므로 늘 넣는다.
 
 ```json
 {
@@ -485,7 +485,15 @@ JSON을 돌려주지 않고 그 서비스의 로그인 화면으로 옮긴다. �
   "data": {
     "changed": false,
     "version": 128,
-    "onlineMemberIds": [1, 2]
+    "onlineMemberIds": [1, 2],
+    "myMemberId": null,
+    "room": null,
+    "members": null,
+    "editRequests": null,
+    "folders": null,
+    "tags": null,
+    "places": null,
+    "planItems": null
   },
   "error": null
 }
