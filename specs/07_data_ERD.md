@@ -23,7 +23,8 @@ DB: MySQL 8.4 · InnoDB · utf8mb4 💡 (D-20), 마이그레이션 도구: Flywa
 - **트랜잭션 격리 수준은 `READ COMMITTED`로 한다.** MySQL 기본값(`REPEATABLE READ`)은 처음 조회한 순간의 데이터를 계속 보여 준다. 그래서 초대 코드로 회의실을 찾은 뒤 잠그면, 기다리는 동안 늘어난 인원을 못 보고 8명을 넘긴다 (T-22). 잠금과 격리 수준이 둘 다 필요하다.
 - **API-11의 조회만 `REPEATABLE READ` 읽기 전용 트랜잭션 하나로 한다.** `version`과 후보지, 일정을 나누어 읽어도 같은 순간의 값이 되게 하려는 것이다.
 - **후보지, 폴더, 일정 항목, 숙소의 삭제는 숨기기다.** `deletions`에 한 줄을 적고 그 번호를 `deletion_id`에 넣는다. 조회는 `deletion_id`가 빈 것만 고른다. 되돌리면 같은 번호를 가진 것을 모두 비운다.
-- **진짜로 지우는 것은 회의실과 직접 만든 태그뿐이다.** 회의실을 지울 때 딸린 것이 함께 지워지도록 FK에 `CASCADE`를 쓴다 (D-23). 다만 태그가 후보지보다 먼저 지워지면 FK에 막히므로, **같은 트랜잭션에서 그 회의실의 `places`를 먼저 지우고 `rooms`를 지운다** (T-59). 이용자와 이어진 FK, 그리고 후보지가 쓰는 태그의 FK는 삭제를 막는다.
+- **진짜로 지우는 것은 회의실과 직접 만든 태그뿐이다.** 회의실을 지울 때는 **같은 트랜잭션에서 여행 계획의 여섯 테이블을 먼저 지우고 `rooms`를 지운다** (T-59). 여행 계획은 `places`, `folders`, `tags`, `deletions` 순서로 지운다. `plan_items`와 `deletion_moved_places`는 `places`를 지울 때 함께 지워진다. 태그를 후보지보다 먼저 지우면 FK에 막힌다. `room_members`, `invites`, `edit_requests`는 `rooms`의 FK가 `CASCADE`로 지운다.
+- **컨텍스트 사이에는 FK를 걸지 않고 번호만 저장한다** ([0003](../decisions/0003-Backend-구조.md)). 표에는 「FK 없음」이라고 적었다. 같은 컨텍스트 안의 FK는 그대로 건다. 번호가 있는지는 저장하기 전에 서버가 확인한다: 이용자는 로그인 세션, 회의실은 권한 확인, 공공 장소는 담을 때의 조회.
 - **날짜가 아니라 몇 일차인지를 저장한다.** 시작일을 옮겨도 일정 항목은 고치지 않는다 (T-15).
 - **장소 검색은 `public_places`에서만 한다.** 카카오 장소 검색은 쓰지 않는다. 카카오가 준 이름·주소·좌표는 어느 테이블에도 넣지 않는다 (D-16). 카카오맵은 저장한 좌표를 보여 주는 데만 쓴다.
 - 계산할 수 있는 것은 저장하지 않는다: 일차 배지, 핀 색, 숙소 겹침, 여행 일수. 지금 참석 중인 사람과 WebSocket 연결은 서버 메모리에만 둔다.
@@ -34,23 +35,25 @@ DB: MySQL 8.4 · InnoDB · utf8mb4 💡 (D-20), 마이그레이션 도구: Flywa
 ```mermaid
 erDiagram
   users ||--o{ social_accounts : "소셜 연결"
-  users ||--o{ room_members : "참여함"
+  users ||..o{ room_members : "참여함"
   rooms ||--o{ room_members : "일행"
   rooms ||--o{ invites : "초대 링크"
   rooms ||--o{ edit_requests : "권한 요청"
   room_members ||--o{ edit_requests : "요청함"
-  rooms ||--o{ folders : ""
-  rooms ||--o{ tags : ""
+  rooms ||..o{ folders : ""
+  rooms ||..o{ tags : ""
   folders ||--o{ places : "담음"
   tags ||--o{ places : "달림"
-  public_places |o--o{ places : "가져옴"
+  public_places |o..o{ places : "가져옴"
   places ||--o{ plan_items : "날짜에 담음"
-  rooms ||--o{ deletions : "삭제 기록"
+  rooms ||..o{ deletions : "삭제 기록"
   deletions |o--o{ places : "숨김"
   deletions |o--o{ plan_items : "숨김"
   deletions |o--o{ folders : "숨김"
   deletions ||--o{ deletion_moved_places : "옮긴 후보지"
 ```
+
+실선은 FK가 있고, 점선은 컨텍스트가 달라 번호만 저장한다.
 
 `places`, `plan_items`에도 `room_id`가 있다. 회의실 하나를 한 번에 읽고 격리를 확인하기 쉽게 하려는 것이다.
 
@@ -114,7 +117,7 @@ erDiagram
 |---|---|---|---|
 | id | BIGINT | PK |  |
 | room_id | BIGINT | NOT NULL, FK → rooms.id (함께 삭제) | 회의실 |
-| user_id | BIGINT | NOT NULL, FK → users.id (삭제 막음) | 이용자. 회의실마다 한 줄만 |
+| user_id | BIGINT | NOT NULL, users.id의 번호 (FK 없음) | 이용자. 회의실마다 한 줄만 |
 | role | VARCHAR(10) | NOT NULL, CHECK `ck_member_role` IN (OWNER, EDITOR, VIEWER) | OWNER, EDITOR, VIEWER |
 | status | VARCHAR(10) | NOT NULL, CHECK `ck_member_status` IN (ACTIVE, LEFT, REMOVED), 기본 ACTIVE | ACTIVE(참여 중), LEFT(스스로 나감), REMOVED(내보냄) |
 | joined_at | DATETIME(3) | NOT NULL | 들어온 때 |
@@ -151,13 +154,13 @@ erDiagram
 | id | BIGINT | PK |  |
 | room_id | BIGINT | NOT NULL, FK → rooms.id (함께 삭제) | 회의실 |
 | member_id | BIGINT | NOT NULL, FK → room_members.id (함께 삭제) | 요청한 일행 |
-| status | VARCHAR(10) | NOT NULL, CHECK `ck_request_status` IN (PENDING, APPROVED, REJECTED), 기본 PENDING | PENDING, APPROVED, REJECTED |
+| status | VARCHAR(10) | NOT NULL, CHECK `ck_request_status` IN (PENDING, APPROVED, REJECTED, CANCELED), 기본 PENDING | PENDING, APPROVED, REJECTED, CANCELED(요청한 사람이 나가거나 내보내짐) |
 | created_at | DATETIME(3) | NOT NULL | 만든 때 (UTC) |
-| decided_at | DATETIME(3) | NULL 가능 | 방장이 답한 때 |
+| decided_at | DATETIME(3) | NULL 가능 | 방장이 답했거나 취소된 때 |
 
 - 인덱스: (room_id, status)
 - 한 사람의 `PENDING`은 하나만 있다 (서버, T-25).
-- 방장이 직접 편집자로 바꾸면 `PENDING`을 `APPROVED`로, 나가거나 내보내지면 `REJECTED`로 끝내고 `decided_at`을 적는다 (T-61, T-62).
+- 방장이 직접 편집자로 바꾸면 `PENDING`을 `APPROVED`로, 나가거나 내보내지면 `CANCELED`로 끝내고 `decided_at`을 적는다 (T-61, T-62).
 
 ### 3.7 `folders` — 후보지를 담는 폴더
 
@@ -166,7 +169,7 @@ erDiagram
 | 컬럼 | 타입 | 제약 | 설명 |
 |---|---|---|---|
 | id | BIGINT | PK |  |
-| room_id | BIGINT | NOT NULL, FK → rooms.id (함께 삭제) | 회의실 |
+| room_id | BIGINT | NOT NULL, rooms.id의 번호 (FK 없음) | 회의실 |
 | name | VARCHAR(30) | NOT NULL | 이름 |
 | is_default | BOOLEAN | NOT NULL, 기본 0 | 기본 폴더인지. 회의실마다 하나 |
 | deletion_id | BIGINT | NULL 가능, FK → deletions.id (함께 삭제) | 지워졌으면 삭제 기록 번호, 아니면 비어 있음 |
@@ -183,7 +186,7 @@ erDiagram
 | 컬럼 | 타입 | 제약 | 설명 |
 |---|---|---|---|
 | id | BIGINT | PK |  |
-| room_id | BIGINT | NOT NULL, FK → rooms.id (함께 삭제) | 회의실 |
+| room_id | BIGINT | NOT NULL, rooms.id의 번호 (FK 없음) | 회의실 |
 | name | VARCHAR(10) | NOT NULL | 이름. 회의실 안에서 겹칠 수 없다 |
 | code | VARCHAR(10) | NOT NULL, CHECK `ck_tag_code` IN (SIGHT, FOOD, CAFE, SHOP, ETC, CUSTOM) | 핀 모양. SIGHT, FOOD, CAFE, SHOP, ETC, CUSTOM(직접 만든 것) |
 
@@ -221,7 +224,7 @@ erDiagram
 | 컬럼 | 타입 | 제약 | 설명 |
 |---|---|---|---|
 | id | BIGINT | PK |  |
-| room_id | BIGINT | NOT NULL, FK → rooms.id (함께 삭제) | 회의실 |
+| room_id | BIGINT | NOT NULL, rooms.id의 번호 (FK 없음) | 회의실 |
 | folder_id | BIGINT | NOT NULL, FK → folders.id (함께 삭제) | 폴더. 한 곳에만 있다 |
 | tag_id | BIGINT | NOT NULL, FK → tags.id (삭제 막음) | 태그. 하나만 |
 | name | VARCHAR(200) | NOT NULL | 이름. 사람이 적는 것은 100자까지(서버), 공공 자료의 이름은 200자까지 (T-66) |
@@ -230,8 +233,8 @@ erDiagram
 | longitude | DECIMAL(10,7) | NOT NULL | 경도 |
 | description | VARCHAR(500) | NULL 가능 | 설명 |
 | source | VARCHAR(10) | NOT NULL, CHECK `ck_place_source` IN (PUBLIC, PIN) | PUBLIC(공공 자료), PIN(직접 찍음) |
-| public_place_id | BIGINT | NULL 가능, FK → public_places.id (비움) | 가져온 공공 자료 |
-| created_by | BIGINT | NOT NULL, FK → users.id (삭제 막음) | 담은 사람 |
+| public_place_id | BIGINT | NULL 가능, public_places.id의 번호 (FK 없음) | 가져온 공공 자료 |
+| created_by | BIGINT | NOT NULL, users.id의 번호 (FK 없음) | 담은 사람 |
 | deletion_id | BIGINT | NULL 가능, FK → deletions.id (함께 삭제) | 지워졌으면 삭제 기록 번호 |
 | created_at | DATETIME(3) | NOT NULL | 만든 때 (UTC) |
 | updated_at | DATETIME(3) | NOT NULL | 마지막으로 바뀐 때 (UTC) |
@@ -247,13 +250,13 @@ erDiagram
 | 컬럼 | 타입 | 제약 | 설명 |
 |---|---|---|---|
 | id | BIGINT | PK |  |
-| room_id | BIGINT | NOT NULL, FK → rooms.id (함께 삭제) | 회의실 |
+| room_id | BIGINT | NOT NULL, rooms.id의 번호 (FK 없음) | 회의실 |
 | place_id | BIGINT | NOT NULL, FK → places.id (함께 삭제) | 후보지 |
 | day_number | INT | NULL 가능 | 몇 일차인지. 비어 있으면 날짜 미정 칸 |
 | position | INT | NOT NULL | 그날 안의 순서. 0부터 |
 | start_time | TIME | NULL 가능 | 시작 시각 |
 | memo | VARCHAR(500) | NULL 가능 | 메모 |
-| created_by | BIGINT | NOT NULL, FK → users.id (삭제 막음) | 담은 사람 |
+| created_by | BIGINT | NOT NULL, users.id의 번호 (FK 없음) | 담은 사람 |
 | deletion_id | BIGINT | NULL 가능, FK → deletions.id (함께 삭제) | 지워졌으면 삭제 기록 번호 |
 | created_at | DATETIME(3) | NOT NULL | 만든 때 (UTC) |
 | updated_at | DATETIME(3) | NOT NULL | 마지막으로 바뀐 때 (UTC) |
@@ -270,8 +273,8 @@ erDiagram
 | 컬럼 | 타입 | 제약 | 설명 |
 |---|---|---|---|
 | id | BIGINT | PK |  |
-| room_id | BIGINT | NOT NULL, FK → rooms.id (함께 삭제) | 회의실 |
-| user_id | BIGINT | NOT NULL, FK → users.id (삭제 막음) | 지운 사람. 본인만 되돌린다 |
+| room_id | BIGINT | NOT NULL, rooms.id의 번호 (FK 없음) | 회의실 |
+| user_id | BIGINT | NOT NULL, users.id의 번호 (FK 없음) | 지운 사람. 본인만 되돌린다 |
 | target_type | VARCHAR(10) | NOT NULL, CHECK `ck_deletion_type` IN (PLACE, FOLDER, PLAN_ITEM, STAY) | PLACE, FOLDER, PLAN_ITEM, STAY |
 | target_id | BIGINT | NOT NULL | 지운 것의 번호 |
 | created_at | DATETIME(3) | NOT NULL | 만든 때 (UTC) |
@@ -301,7 +304,7 @@ erDiagram
 | P0-나머지 (V4) | `field_edits`, `processed_requests` | 끊겼을 때 저장 (F-SYNC-03) |
 | M1 제외 (번호 없음) | `videos`, `video_candidates`, `places.video_candidate_id` | 유튜브 (F-VIDEO-01~F-VIDEO-03). M1에서 만들지 않는다 |
 
-모두 더하기만 하고 V1의 컬럼을 고치거나 지우지 않는다. 설계는 아래에 적어 둔다.
+모두 더하기만 하고 V1의 컬럼을 고치거나 지우지 않는다. 설계는 아래에 적어 둔다. 4.1~4.5의 `rooms`, `users`, `public_places`를 가리키는 FK는 그 기능을 어느 컨텍스트에 둘지 정할 때 1장의 원칙에 맞춘다.
 
 ### 4.1 `videos` — 등록한 유튜브 영상 (M1 제외)
 
@@ -401,8 +404,8 @@ erDiagram
 | 컬럼 | 타입 | 제약 | 설명 |
 |---|---|---|---|
 | id | BIGINT | PK |  |
-| room_id | BIGINT | NOT NULL, FK → rooms.id (함께 삭제) | 회의실 |
-| user_id | BIGINT | NOT NULL, FK → users.id (삭제 막음) | 바꾼 사람 |
+| room_id | BIGINT | NOT NULL, rooms.id의 번호 (FK 없음) | 회의실 |
+| user_id | BIGINT | NOT NULL, users.id의 번호 (FK 없음) | 바꾼 사람 |
 | action | VARCHAR(10) | NOT NULL, CHECK `ck_change_action` IN (CREATE, UPDATE, MOVE, DELETE, UNDO) | CREATE(만듦), UPDATE(고침), MOVE(순서·날짜 바꿈), DELETE(지움), UNDO(되돌림) |
 | target_type | VARCHAR(10) | NOT NULL, CHECK `ck_change_type` IN (ROOM, FOLDER, TAG, PLACE, PLAN_ITEM, STAY) | 바꾼 것의 종류 |
 | target_id | BIGINT | NOT NULL | 바꾼 것의 번호. 지워져도 기록이 남도록 FK를 걸지 않는다 |
@@ -413,6 +416,7 @@ erDiagram
 | changed_at | DATETIME(3) | NOT NULL | 바꾼 때 (UTC). 합친 줄은 마지막에 바꾼 때 |
 
 - 인덱스: (room_id, id), (room_id, target_type, target_id, id)
+- 회의실을 지우면 변경 기록이 그 회의실의 줄을 같은 트랜잭션에서 지운다.
 - 내용을 바꾸는 것과 **같은 트랜잭션**에서 적는다. 바꾸기가 실패하면 기록도 남지 않는다.
 - 한 번에 여러 칸을 고치면 칸마다 한 줄이다. 위치는 `location` 한 칸으로 보고 `위도,경도`로 적는다.
 - 폴더와 태그를 바꾸면 번호가 아니라 그때의 이름을 적는다. MOVE의 값은 일차이고, 비어 있으면 날짜 미정 칸이다. 같은 날에서 순서만 바꾸면 두 값이 같다.
