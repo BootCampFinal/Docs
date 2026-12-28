@@ -1,0 +1,17 @@
+# 문서의 링크가 끊기지 않았는지 검사한다.
+name: ci
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: 문서 링크 검사
+        run: python3 .github/scripts/check_links.py
