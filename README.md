@@ -95,7 +95,7 @@ PR이 있는 레포 폴더에서 `/mijeong-pr-review #PR번호`라고 적는다.
 6. 세 레포의 `develop`을 함께 실행해 이상이 없으면 `develop` → `main` PR을 올린다. 본문에 확인한 것을 적는다. 머지 순서는 4번과 같고, 「Create a merge commit」으로 합친다. Squash로 합치면 다음에 같은 변경이 충돌할 수 있다.
 
 - 브랜치 이름: `feature/이슈번호-짧은-이름`, `fix/이슈번호-짧은-이름`. 문서는 `docs/`, 설정은 `chore/`로 시작한다. 이슈번호는 그 레포의 이슈 번호다.
-- 작업 브랜치는 최신 `develop`에서 만들고, PR도 `develop`으로 올린다. 세 레포의 기본 브랜치가 `develop`이다.
+- 작업 브랜치는 최신 `develop`에서 만들고, PR도 `develop`으로 올린다. 기본 브랜치는 `main`이라 PR을 만들 때 base를 `develop`으로 직접 고른다. `main`에는 `develop`을 거쳐서만 들어간다.
 - 머지하기 전에 최신 `develop`을 내 브랜치에 합치고 다시 검증한다. 머지한 작업 브랜치는 지운다. `develop`과 `main`은 지우지 않는다.
 - `main`에는 `develop`만 PR로 합친다. 다른 브랜치에서 올리면 `pr-check`가 실패한다.
 - `develop`과 `main`에는 바로 push하지 않는다. 세 레포 모두 GitHub에서 두 브랜치의 보호를 켠다.
