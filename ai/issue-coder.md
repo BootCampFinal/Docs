@@ -105,4 +105,4 @@
 
 이어서 커밋 메시지와 PR 본문 초안을 만들고 지금 브랜치 이름을 알린다. 커밋 메시지는 그 레포의 이전 커밋과 같은 모양으로 쓴다. PR 본문은 이 레포의 `.github/pull_request_template.md`를 채운다. 이슈가 자동으로 닫히지 않게 `Closes`를 쓰지 않는다.
 
-커밋, push, PR 만들기는 사용자가 요청했을 때만 한다. PR은 `develop`으로 올린다. 기본 브랜치가 `main`이므로 `gh pr create --base develop`처럼 꼭 적는다. 올리기 전에 `git fetch origin` 뒤 `origin/develop`에 새 커밋이 있으면 내 브랜치에 합치고 4단계의 빌드, 검사, 테스트를 다시 실행한다. 충돌이 나면 한쪽을 임의로 버리지 말고 어디가 겹쳤는지 알린다.
+커밋, push, PR 만들기는 사용자가 요청했을 때만 한다. PR은 `develop`으로 올린다. `gh pr create --base develop`처럼 base를 적는다. 올리기 전에 `git fetch origin` 뒤 `origin/develop`에 새 커밋이 있으면 내 브랜치에 합치고 4단계의 빌드, 검사, 테스트를 다시 실행한다. 충돌이 나면 한쪽을 임의로 버리지 말고 어디가 겹쳤는지 알린다.
