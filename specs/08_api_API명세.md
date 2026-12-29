@@ -1328,6 +1328,7 @@ JSON을 돌려주지 않고 그 서비스의 로그인 화면으로 옮긴다. �
     "items": [
       {
         "id": 502,
+        "memberId": 2,
         "nickname": "철수",
         "action": "UPDATE",
         "targetType": "PLAN_ITEM",
@@ -1340,6 +1341,7 @@ JSON을 돌려주지 않고 그 서비스의 로그인 화면으로 옮긴다. �
       },
       {
         "id": 501,
+        "memberId": 1,
         "nickname": "영희",
         "action": "MOVE",
         "targetType": "PLAN_ITEM",
@@ -1357,7 +1359,7 @@ JSON을 돌려주지 않고 그 서비스의 로그인 화면으로 옮긴다. �
 }
 ```
 
-번호가 큰 것부터 한 번에 50개씩 보낸다 💡. 다음 쪽은 마지막 항목의 `id`를 `before`로 보낸다. `oldValue`와 `newValue`는 늘 문자열이거나 null이고, 뜻은 `field`로 정해진다 (07 4.6). `field`는 `name`, `description`, `location`, `folderId`, `tagId`, `startDate`, `endDate`, `dayNumber`, `startTime`, `memo` 가운데 하나이고, 고치거나 옮긴 기록이 아니면 null이다. `folderId`와 `tagId`의 값은 번호가 아니라 그때의 이름이다. `targetName`은 바꾼 뒤의 이름이다. `nickname`은 지금 닉네임이며, 나가거나 내보낸 사람도 보낸다. API-11에는 기록을 넣지 않는다. 화면은 회의실을 열 때 첫 쪽을 부르고, `version`이 바뀌면 첫 쪽을 다시 부른다 💡. 카드에 마우스를 올려 마지막으로 바꾼 사람을 보여 주는 데에도 쓴다 (F-SYNC-05).
+번호가 큰 것부터 한 번에 50개씩 보낸다 💡. 다음 쪽은 마지막 항목의 `id`를 `before`로 보낸다. `oldValue`와 `newValue`는 늘 문자열이거나 null이고, 뜻은 `field`로 정해진다 (07 4.6). `field`는 `name`, `description`, `location`, `folderId`, `tagId`, `startDate`, `endDate`, `dayNumber`, `startTime`, `memo` 가운데 하나이고, 고치거나 옮긴 기록이 아니면 null이다. `folderId`와 `tagId`의 값은 번호가 아니라 그때의 이름이다. `targetName`은 바꾼 뒤의 이름이다. `nickname`은 지금 닉네임이며, 나가거나 내보낸 사람도 보낸다. `memberId`는 API-11의 `members`의 `id`와 같은 일행 번호다. 닉네임이 겹쳐도 색으로 구분하는 데 쓰며, `members`에 없으면 나가거나 내보낸 사람이다. API-11에는 기록을 넣지 않는다. 화면은 회의실을 열 때 첫 쪽을 부르고, `version`이 바뀌면 첫 쪽을 다시 부른다 💡. 카드에 마우스를 올려 마지막으로 바꾼 사람을 보여 주는 데에도 쓴다 (F-SYNC-05).
 
 에러: `INVALID_INPUT`
 
