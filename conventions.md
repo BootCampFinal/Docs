@@ -150,11 +150,13 @@ src/
 | | `rooms`, `create-room` | S-02, S-03 |
 | | `room` | S-04. 위젯을 합치고, 고른 일차와 태그처럼 위젯들이 함께 쓰는 상태를 맡는다. 카드를 날짜로 끌어다 놓기도 여기서 잇는다 |
 | | `join-room`, `room-settings` | S-06, S-07 |
+| | `my-info`, `not-found` | 내 정보, 없는 주소 안내(S-09) |
 | `widgets` | `place-folders` | S-04의 장소 검색, 폴더, 후보지 카드 |
 | | `day-plan` | S-04의 날짜별 일정 |
 | | `room-map` | S-04의 지도, 핀, 일차·태그 필터 |
 | | `room-members` | S-05의 초대 링크, 일행, 권한 |
 | | `change-log` | S-04의 변경 기록 (M1 2단계) |
+| | `top-menu` | 로그인한 뒤의 화면에 함께 쓰는 위쪽 메뉴. 회의실 화면(S-04)의 위쪽 막대는 아니다 |
 | `features` | `login`, `signup`, `create-room`, `add-place`처럼 | [이벤트 스토밍](specs/event-storming.md)의 커맨드에서 출발한다. 커맨드 수만큼 만들지는 않는다 |
 | `entities` | `user`, `room`, `place`, `plan-item` | 폴더와 태그는 `place`에 둔다. API-11은 `room`에서만 부른다 |
 
