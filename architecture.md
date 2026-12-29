@@ -1,15 +1,15 @@
 # 구조
 
-> 지금의 구조만 적는다. 선택한 이유는 `decisions/`에 적고 링크한다. 아직 앱 코드가 없어 아래는 만들 구조다.
+> 지금의 구조만 적는다. 선택한 이유는 `decisions/`에 적고 링크한다. 배포와 화면의 WebSocket 연결은 아직 만들지 않아 만들 구조를 적었다.
 
 ## 기술
 
 | 영역 | 선택 | 상태 |
 |---|---|---|
-| 프론트 | Next.js, TypeScript | 팀 확정 (12/23) |
+| 프론트 | Next.js, TypeScript, Tailwind CSS | 팀 확정 (12/23). Tailwind CSS는 12/28 |
 | 백엔드 | Spring Boot, Java 21 | 팀 확정 (12/23) |
 | 백엔드 구조 | 바운디드 컨텍스트 6개, 4계층 | 확정 (12/28), [0003](decisions/0003-Backend-구조.md) |
-| DB | MySQL | 확정 (12/27). 버전은 8.0으로 정함 (12/28). 마이그레이션 도구 Flyway는 07 명세의 제안 |
+| DB | MySQL | 확정 (12/27). 버전은 8.0으로 정함 (12/28). 테이블은 Flyway로 바꾼다 |
 | 변경 전달 | 버전 번호 + WebSocket 신호 | 확정 (12/27), [0002](decisions/0002-WebSocket-신호.md) |
 | 겹친 변경 | 고친 칸만 저장, 같은 칸은 나중에 저장한 것 | 확정 (12/27), [0001](decisions/0001-동기화-방식.md) |
 | 지도 | 카카오맵 | 팀 확정 (12/24) |
@@ -54,10 +54,10 @@
 
 ## 원본 위치
 
-코드가 생기기 전에는 07 데이터와 08 API 명세를 설계 초안으로 쓴다. 코드가 생긴 부분부터 아래가 원본이다.
+코드가 없는 부분은 07 데이터와 08 API 명세를 설계 초안으로 쓴다. 코드가 생긴 부분부터 아래가 원본이다.
 
 | 정보 | 원본 |
 |---|---|
-| API | Backend 코드 (경로 미정) |
-| 프론트 API 타입 | API에서 자동 생성 (명령 미정) |
-| DB 테이블 | Backend의 `src/main/resources/db/migration/` (코드를 만들 때 생성) |
+| API | Backend 코드. 켜서 보는 주소는 `/v3/api-docs` (켜는 방법은 Backend의 `README.md`) |
+| 프론트 API 타입 | API에서 자동 생성. Frontend의 `npm run api:types` |
+| DB 테이블 | Backend의 `src/main/resources/db/migration/` |

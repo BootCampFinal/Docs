@@ -255,11 +255,6 @@ flowchart TB
 - 2단계의 `change_logs`도 `room_id`와 `user_id`의 외래 키를 빼고, 회의실이 지워지면 변경 기록이 지운다 (P-19).
 - 다른 컨텍스트의 번호를 저장하기 전에 그것이 있는지 확인한다. 이용자는 로그인 세션, 회의실은 권한 확인, 공공 장소는 담을 때의 조회로 확인된다.
 
-## 8. 남은 일
+## 8. 옮긴 곳
 
-정한 것은 04, 07, 08 명세, [코드 구조 규칙](../conventions.md), Backend 이슈에 옮겼다. 아래가 남았다.
-
-| 고칠 곳 | 내용 |
-|---|---|
-| Backend 이슈 | 변경 기록(E-39, P-18, P-19)의 이슈가 아직 없다 |
-| Frontend 레포 | 이슈 양식 `feature.md`에 적힌 옛 폴더 예시(`room.api`) |
+정한 것은 04, 07, 08 명세, [코드 구조 규칙](../conventions.md), Backend 이슈에 모두 옮겼다. 변경 기록(E-39, P-18, P-19)은 BootCampFinal/Backend#37 과 BootCampFinal/Backend#38 에서 만든다.
