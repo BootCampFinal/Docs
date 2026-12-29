@@ -127,31 +127,45 @@ com.mijeong.trip
 
 ## Frontend
 
+강사님의 프론트 수업 자료에 있는 FSD(Feature-Sliced Design)를 따른다. 맡은 일에 따라 층을 나누고, **위층이 아래층만 가져다 쓴다.**
+
 ```text
+app/           Next.js 주소. 제목을 정하고 _pages의 화면을 연결하기만 한다
 src/
-├─ app/       주소와 화면. 여러 기능을 여기서 합친다
-├─ features/  기능별 화면 조각과 로직. 아래 표의 이름만 쓴다
-└─ shared/    공용 화면 조각과 로직, api/ (서버 호출, WebSocket, 자동 생성 타입)
+├─ _app/       모든 화면에 적용하는 틀과 스타일
+├─ _pages/     주소 하나의 화면
+├─ widgets/    여러 조각을 합친 큰 블록
+├─ features/   이용자가 하는 행동 하나
+├─ entities/   다루는 대상을 읽고 보여 주기
+└─ shared/     어디서나 쓰는 것. ui/, lib/, api/ (서버 호출, WebSocket, 자동 생성 타입)
 ```
 
-`src` 바로 아래에는 이 세 폴더만 둔다. (자동) `src/pages`를 만들면 Next.js가 주소로 쓰므로 만들지 않는다.
+`src` 바로 아래에는 이 여섯 폴더만 둔다. (자동) `src/app`이나 `src/pages`를 만들면 Next.js의 주소 폴더와 섞이므로 만들지 않는다. 아직 쓰지 않는 폴더는 만들지 않는다.
 
-| 기능 | 맡는 것 | 화면 |
+`_app`과 `shared`를 뺀 네 층은 아래 표의 이름으로 폴더를 나누고, 그 안을 `ui`(화면 조각), `model`(상태와 판단), `api`(부를 API)로 나눈다. 셋 가운데 필요한 것만 만든다. 파일 이름은 `login-form.tsx`처럼 소문자와 `-`로 쓴다. 표에 없는 이름이 필요하면 표에 먼저 더한다.
+
+| 층 | 이름 | 맡는 것 |
 |---|---|---|
-| `auth` | 로그인, 가입, 닉네임 | S-01 |
-| `room` | 회의실 목록, 만들기, 설정 | S-02, S-03, S-07 |
-| `member` | 초대 링크, 입장, 일행, 권한 | S-05, S-06 |
-| `place` | 장소 검색, 폴더, 태그, 후보지 카드 | S-04의 일부 |
-| `plan` | 날짜별 일정, 시각과 메모, 순서 | S-04의 일부 |
-| `map` | 지도, 핀, 일차·태그 필터 | S-04의 일부 |
-| `history` | 변경 기록 (M1 2단계) | S-04의 일부 |
+| `_pages` | `home`, `login`, `signup` | 첫 화면, S-01 |
+| | `rooms`, `create-room` | S-02, S-03 |
+| | `room` | S-04. 위젯을 합치고, 고른 일차와 태그처럼 위젯들이 함께 쓰는 상태를 맡는다. 카드를 날짜로 끌어다 놓기도 여기서 잇는다 |
+| | `join-room`, `room-settings` | S-06, S-07 |
+| `widgets` | `place-folders` | S-04의 장소 검색, 폴더, 후보지 카드 |
+| | `day-plan` | S-04의 날짜별 일정 |
+| | `room-map` | S-04의 지도, 핀, 일차·태그 필터 |
+| | `room-members` | S-05의 초대 링크, 일행, 권한 |
+| | `change-log` | S-04의 변경 기록 (M1 2단계) |
+| `features` | `login`, `signup`, `create-room`, `add-place`처럼 | [이벤트 스토밍](specs/event-storming.md)의 커맨드에서 출발한다. 커맨드 수만큼 만들지는 않는다 |
+| `entities` | `user`, `room`, `place`, `plan-item` | 폴더와 태그는 `place`에 둔다. API-11은 `room`에서만 부른다 |
 
-- 회의실 화면(S-04)은 `app`이 `place`, `plan`, `map`을 합친다. API-11로 받은 내용, 고른 일차와 태그, 카드를 날짜로 끌어다 놓기처럼 여럿이 함께 쓰는 것도 `app`에서 넘겨준다.
-- 안내 화면(S-09)은 공용 조각을 `shared`에 두고 `app`에서 쓴다.
+- 안내 화면(S-09)과 「되돌리기」 안내는 공용 조각을 `shared/ui`에 두고 위층에서 쓴다.
+- API-11은 회의실의 내용을 한꺼번에 준다. `_pages/room`이 `entities/room`으로 받아 위젯에 나눠 준다. 위젯마다 따로 부르지 않는다.
+- 한 화면에서만 쓰는 조각은 그 화면의 `_pages`에 둔다. 두 곳에서 쓰게 되면 알맞은 층으로 옮긴다.
 
-1. **기능끼리 서로 import하지 않는다. 표에 없는 기능 폴더를 만들지 않는다.** (자동) 새 기능이 필요하면 이 표와 검사 파일을 함께 고친다. 함께 써야 하면 `app`에서 합치거나 `shared`로 옮긴다.
-2. **`shared`는 `features`와 `app`을, `features`는 `app`을 import하지 않는다.** (자동)
-3. **서버 호출과 WebSocket 연결은 `shared/api`에서만 한다.** (자동) 오류, 로그인 만료, 다시 연결하기를 한 곳에서 처리하기 위해서다.
+1. **아래층만 import한다. 같은 층의 다른 폴더는 import하지 않는다.** (자동) 후보지 카드에 「담기」 버튼을 넣을 때처럼 함께 써야 하면 위층에서 합친다. 카드는 버튼 자리만 비워 두고 위젯이 넣는다.
+2. **다른 폴더는 그 폴더의 `index.ts`로만 가져온다.** (자동) 같은 폴더 안에서는 상대 경로를 쓴다.
+3. **서버를 부르는 함수와 WebSocket 연결은 `shared/api`에만 둔다.** (자동) 오류, 로그인 만료, 다시 연결하기를 한 곳에서 처리하기 위해서다. 어떤 API를 부를지는 `entities`와 `features`의 `api`에 적고, `@/shared/api`의 `request`를 쓴다.
+4. **`app`은 `_app`과 `_pages`만 import한다.** (자동)
 
 ## 한 곳에만 두는 규칙
 
@@ -175,6 +189,9 @@ src/
 
 **Backend:** ArchUnit으로 만든 `src/test/java/com/mijeong/ArchitectureTest.java`가 확인한다. 전체 테스트에 들어 있다. 내 PC에서 이것만 볼 때는 레포 폴더에서 `.\gradlew.bat test --tests "*ArchitectureTest"`로 실행하고, MySQL은 없어도 된다.
 
-**Frontend:** `.github/scripts/structure_check.py`가 import를 읽어 확인한다. 내 PC에서는 레포 폴더에서 `python .github/scripts/structure_check.py`로 실행한다. Windows에서 `python`이 안 되면 `py`를 쓴다.
+**Frontend:** 둘로 나눠 확인한다. 내 PC에서는 레포 폴더에서 실행한다.
 
-두 검사 모두 리플렉션처럼 돌려 부르는 것은 찾지 못한다. 통과시키려고 검사를 느슨하게 바꾸지 않는다. 규칙이 맞지 않으면 이 문서부터 고친다.
+- `npm run fsd`: Steiger가 1번과 2번을 확인한다. 한 곳에서만 쓰는 폴더를 합치라는 규칙(`fsd/insignificant-slice`)은 수업 예제처럼 꺼 둔다 💡.
+- `python .github/scripts/structure_check.py`: Steiger가 보지 않는 여섯 폴더의 이름, 3번, 4번을 확인한다. Windows에서 `python`이 안 되면 `py`를 쓴다.
+
+세 검사 모두 리플렉션처럼 돌려 부르는 것은 찾지 못한다. 통과시키려고 검사를 느슨하게 바꾸지 않는다. 규칙이 맞지 않으면 이 문서부터 고친다.
