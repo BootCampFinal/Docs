@@ -503,7 +503,7 @@ JSON을 돌려주지 않고 그 서비스의 로그인 화면으로 옮긴다. �
 
 `editRequests`는 답을 기다리는(`PENDING`) 요청만, 방장에게만 채워 보낸다. 다른 사람에게는 빈 배열이다 (X-10). 요청한 사람의 닉네임은 `memberId`로 `members`에서 찾는다. `members`에는 참여 중(`ACTIVE`)인 사람만 넣으므로 `status`는 늘 `ACTIVE`다 (T-70). `createdByNickname`은 담은 사람이 나가거나 내보내져도 그대로 보낸다 (T-26). `publicPlaceId`는 직접 찍은 핀이면 null이다. 일차 배지와 핀 색은 화면이 `planItems`로 계산한다. `onlineMemberIds`는 API-43으로 연결된 사람이다. `stays`는 P0-나머지에서 더하며 모양은 0.5에 있다.
 
-`myEditRequest`는 뷰어에게 자기가 보낸 편집 권한 요청 가운데 가장 나중 것의 상태를 알려 준다. 모양은 제안이다 💡. 그 요청이 `PENDING`(기다리는 중)이나 `REJECTED`(거절됨)일 때만 채운다. 요청한 적이 없거나, 가장 나중 요청이 `APPROVED`·`CANCELED`이거나, 지금 뷰어가 아니면 `null`이다. 다른 사람의 요청은 담지 않는다. 방장이 거절하면 `version`이 오르므로 화면은 API-43 신호를 받고 새 상태를 가져간다.
+`myEditRequest`는 뷰어에게 자기가 보낸 편집 권한 요청 가운데 가장 나중 것의 상태를 알려 준다. 모양은 제안이다 💡. 그 요청이 `PENDING`(기다리는 중)이나 `REJECTED`(거절됨)일 때만 채운다. 요청한 적이 없거나, 가장 나중 요청이 `APPROVED`·`CANCELED`이거나, 지금 뷰어가 아니면 `null`이다. 다른 사람의 요청은 담지 않는다. `REJECTED`는 다음 요청을 보낼 때까지 남아, 편집자가 됐다가 뷰어로 돌아오거나 다시 들어와도 온다. 화면은 기다리던 요청이 거절로 바뀔 때만 알린다. 방장이 거절하면 `version`이 오르므로 화면은 API-43 신호를 받고 새 상태를 가져간다.
 
 ```json
 { "id": 5, "status": "REJECTED" }
