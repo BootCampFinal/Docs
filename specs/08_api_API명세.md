@@ -954,7 +954,7 @@ JSON을 돌려주지 않고 그 서비스의 로그인 화면으로 옮긴다. �
 }
 ```
 
-에러: `INVALID_INPUT`
+에러: `INVALID_INPUT`, `CONFLICT`(이 회의실에 같은 이름의 폴더가 있음)
 
 ### API-29 PATCH /api/rooms/{roomId}/folders/{folderId} — 폴더 이름 바꾸기
 
@@ -981,7 +981,7 @@ JSON을 돌려주지 않고 그 서비스의 로그인 화면으로 옮긴다. �
 }
 ```
 
-에러: `INVALID_INPUT`
+에러: `INVALID_INPUT`, `CONFLICT`(이 회의실에 같은 이름의 폴더가 있음)
 
 ### API-30 DELETE /api/rooms/{roomId}/folders/{folderId} — 폴더 삭제
 
@@ -1124,7 +1124,7 @@ JSON을 돌려주지 않고 그 서비스의 로그인 화면으로 옮긴다. �
 }
 ```
 
-내가 지운 것만 되돌린다. 남이 지운 것이면 404, 이미 되돌렸으면 409 (T-49). 뺀 일정의 후보지가 지워져 있거나 (T-64), 지운 곳과 같은 `publicPlaceId`를 다시 담았으면 (T-65) 409다. 폴더를 되돌리면 함께 숨긴 후보지와 일정 항목도 돌아온다. 이때 같은 `publicPlaceId`를 다시 담은 후보지는 409 없이 그것만 빼고 되돌린다 (T-89, T-90). 있던 폴더가 없어졌으면 기본 폴더로, 날짜가 줄었으면 날짜 미정 칸으로 돌려놓는다. 순서는 그날 전체를 다시 매긴다.
+내가 지운 것만 되돌린다. 남이 지운 것이면 404, 이미 되돌렸으면 409 (T-49). 뺀 일정의 후보지가 지워져 있거나 (T-64), 지운 곳과 같은 `publicPlaceId`를 다시 담았으면 (T-65) 409다. 폴더를 되돌리면 함께 숨긴 후보지와 일정 항목도 돌아온다. 이때 같은 `publicPlaceId`를 다시 담은 후보지는 409 없이 그것만 빼고 되돌린다 (T-89, T-90). 되돌리는 폴더와 이름이 같은 폴더가 있으면 409 없이 그 폴더에 합친다 (윈도우 파일 탐색기의 폴더 합치기에서 따옴). 있던 폴더가 없어졌으면 기본 폴더로, 날짜가 줄었으면 날짜 미정 칸으로 돌려놓는다. 순서는 그날 전체를 다시 매긴다.
 
 에러: `CONFLICT`
 
@@ -1336,6 +1336,7 @@ JSON을 돌려주지 않고 그 서비스의 로그인 화면으로 옮긴다. �
     "items": [
       {
         "id": 502,
+        "memberId": 2,
         "nickname": "철수",
         "action": "UPDATE",
         "targetType": "PLAN_ITEM",
@@ -1348,6 +1349,7 @@ JSON을 돌려주지 않고 그 서비스의 로그인 화면으로 옮긴다. �
       },
       {
         "id": 501,
+        "memberId": 1,
         "nickname": "영희",
         "action": "MOVE",
         "targetType": "PLAN_ITEM",
@@ -1365,7 +1367,7 @@ JSON을 돌려주지 않고 그 서비스의 로그인 화면으로 옮긴다. �
 }
 ```
 
-번호가 큰 것부터 한 번에 50개씩 보낸다 💡. 다음 쪽은 마지막 항목의 `id`를 `before`로 보낸다. `oldValue`와 `newValue`는 늘 문자열이거나 null이고, 뜻은 `field`로 정해진다 (07 4.6). `nickname`은 지금 닉네임이며, 나가거나 내보낸 사람도 보낸다. API-11에는 기록을 넣지 않는다. 화면은 목록을 열 때 부르고, 열어 둔 동안 `version`이 바뀌면 첫 쪽을 다시 부른다 💡.
+번호가 큰 것부터 한 번에 50개씩 보낸다 💡. 다음 쪽은 마지막 항목의 `id`를 `before`로 보낸다. `oldValue`와 `newValue`는 늘 문자열이거나 null이고, 뜻은 `field`로 정해진다 (07 4.6). `field`는 `name`, `description`, `location`, `folderId`, `tagId`, `startDate`, `endDate`, `dayNumber`, `startTime`, `memo` 가운데 하나이고, 고치거나 옮긴 기록이 아니면 null이다. `folderId`와 `tagId`의 값은 번호가 아니라 그때의 이름이다. `targetName`은 바꾼 뒤의 이름이다. `nickname`은 지금 닉네임이며, 나가거나 내보낸 사람도 보낸다. `memberId`는 API-11의 `members`의 `id`와 같은 일행 번호다. 닉네임이 겹쳐도 사람을 구분하는 데 쓰며, `members`에 없으면 나가거나 내보낸 사람이다. API-11에는 기록을 넣지 않는다. 화면은 목록을 열 때 부르고, 열어 둔 동안 `version`이 바뀌면 첫 쪽을 다시 부른다 💡.
 
 에러: `INVALID_INPUT`
 
