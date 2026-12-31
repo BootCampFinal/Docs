@@ -9,7 +9,7 @@
 | 프론트 | Next.js, TypeScript, Tailwind CSS | 팀 확정 (12/23). Tailwind CSS는 12/28 |
 | 백엔드 | Spring Boot, Java 21 | 팀 확정 (12/23) |
 | 백엔드 구조 | 바운디드 컨텍스트 6개, 4계층 | 확정 (12/28), [0003](decisions/0003-Backend-구조.md) |
-| DB | MySQL | 확정 (12/27). 버전은 8.0으로 정함 (12/28). 테이블은 Flyway로 바꾼다 |
+| DB | MySQL | 확정 (12/27). 버전은 8.4로 정함 (12/31). 테이블은 Flyway로 바꾼다 |
 | 변경 전달 | 버전 번호 + WebSocket 신호 | 확정 (12/27), [0002](decisions/0002-WebSocket-신호.md) |
 | 겹친 변경 | 고친 칸만 저장, 같은 칸은 나중에 저장한 것 | 확정 (12/27), [0001](decisions/0001-동기화-방식.md) |
 | 지도 | 카카오맵 | 팀 확정 (12/24) |
