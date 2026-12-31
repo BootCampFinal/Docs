@@ -84,6 +84,7 @@
 |---|---|
 | 역할 `role` | `OWNER` 방장 · `EDITOR` 편집자 · `VIEWER` 뷰어 |
 | 일행 상태 `status` | `ACTIVE` 참여 중 · `LEFT` 스스로 나감 · `REMOVED` 내보냄 |
+| 타고 가는 것 `transport` | `PLANE` 비행기 · `TRAIN` 기차 · `BUS` 버스 · `CAR` 자동차 · `SHIP` 배 💡 |
 | 요청 상태 (DB) | `PENDING` 기다림 · `APPROVED` 허용 · `REJECTED` 거절 · `CANCELED` 취소 (요청한 사람이 나가거나 내보내짐) |
 | 핀 모양 `code` | `SIGHT` 명소 · `FOOD` 음식점 · `CAFE` 카페 · `SHOP` 쇼핑 · `ETC` 기타 · `CUSTOM` 직접 만든 태그 |
 | 후보지·숙소 출처 `source`, `type` | `PUBLIC` 공공 자료 · `PIN` 직접 찍음 |
@@ -309,6 +310,10 @@ JSON을 돌려주지 않고 그 서비스의 로그인 화면으로 옮긴다. �
         "name": "부산 2박",
         "startDate": "2027-02-06",
         "endDate": "2027-02-08",
+        "departure": "서울",
+        "destination": "부산",
+        "transport": "TRAIN",
+        "memberCount": 3,
         "myRole": "OWNER",
         "updatedAt": "2026-12-24T06:00:00Z"
       }
@@ -318,7 +323,7 @@ JSON을 돌려주지 않고 그 서비스의 로그인 화면으로 옮긴다. �
 }
 ```
 
-참여 중(`ACTIVE`)인 회의실만, 최근에 바뀐 순서로.
+참여 중(`ACTIVE`)인 회의실만, 최근에 바뀐 순서로. `memberCount`는 참여 중인 일행의 수다. `departure`, `destination`, `transport`는 정하지 않았으면 null이다.
 
 에러: 공통 오류만
 
@@ -330,13 +335,19 @@ JSON을 돌려주지 않고 그 서비스의 로그인 화면으로 옮긴다. �
 | description | string 또는 null |  | 200자까지 |
 | startDate | date 또는 null |  | `endDate`와 함께 있거나 함께 없음 (T-13) |
 | endDate | date 또는 null |  | `startDate` 이후, 시작일을 포함해 30일까지 (T-10~T-12) |
+| departure | string 또는 null |  | 10자까지 💡 |
+| destination | string 또는 null |  | 10자까지 💡 |
+| transport | string 또는 null |  | `PLANE`, `TRAIN`, `BUS`, `CAR`, `SHIP` 💡 |
 
 ```json
 {
   "name": "부산 2박",
   "description": null,
   "startDate": "2027-02-06",
-  "endDate": "2027-02-08"
+  "endDate": "2027-02-08",
+  "departure": "서울",
+  "destination": "부산",
+  "transport": "TRAIN"
 }
 ```
 
@@ -363,6 +374,9 @@ JSON을 돌려주지 않고 그 서비스의 로그인 화면으로 옮긴다. �
 | description | string 또는 null |  | 200자까지 |
 | startDate | date 또는 null |  | `endDate`와 함께 있거나 함께 없음 (T-13) |
 | endDate | date 또는 null |  | `startDate` 이후, 시작일을 포함해 30일까지 (T-10~T-12) |
+| departure | string 또는 null |  | 10자까지 💡 |
+| destination | string 또는 null |  | 10자까지 💡 |
+| transport | string 또는 null |  | `PLANE`, `TRAIN`, `BUS`, `CAR`, `SHIP` 💡 |
 | ageMs | number |  | 고친 뒤 지난 밀리초. 0 이상. P0-나머지(오프라인)에서 더한다 |
 
 ```json
@@ -438,6 +452,9 @@ JSON을 돌려주지 않고 그 서비스의 로그인 화면으로 옮긴다. �
       "country": "KR",
       "startDate": "2027-02-06",
       "endDate": "2027-02-08",
+      "departure": "서울",
+      "destination": "부산",
+      "transport": "TRAIN",
       "linkRole": "VIEWER"
     },
     "members": [
@@ -1367,7 +1384,7 @@ JSON을 돌려주지 않고 그 서비스의 로그인 화면으로 옮긴다. �
 }
 ```
 
-번호가 큰 것부터 한 번에 50개씩 보낸다 💡. 다음 쪽은 마지막 항목의 `id`를 `before`로 보낸다. `oldValue`와 `newValue`는 늘 문자열이거나 null이고, 뜻은 `field`로 정해진다 (07 4.6). `field`는 `name`, `description`, `location`, `folderId`, `tagId`, `startDate`, `endDate`, `dayNumber`, `startTime`, `memo` 가운데 하나이고, 고치거나 옮긴 기록이 아니면 null이다. `folderId`와 `tagId`의 값은 번호가 아니라 그때의 이름이다. `targetName`은 바꾼 뒤의 이름이다. `nickname`은 지금 닉네임이며, 나가거나 내보낸 사람도 보낸다. `memberId`는 API-11의 `members`의 `id`와 같은 일행 번호다. 닉네임이 겹쳐도 사람을 구분하는 데 쓰며, `members`에 없으면 나가거나 내보낸 사람이다. API-11에는 기록을 넣지 않는다. 화면은 목록을 열 때 부르고, 열어 둔 동안 `version`이 바뀌면 첫 쪽을 다시 부른다 💡.
+번호가 큰 것부터 한 번에 50개씩 보낸다 💡. 다음 쪽은 마지막 항목의 `id`를 `before`로 보낸다. `oldValue`와 `newValue`는 늘 문자열이거나 null이고, 뜻은 `field`로 정해진다 (07 4.6). `field`는 `name`, `description`, `location`, `folderId`, `tagId`, `startDate`, `endDate`, `departure`, `destination`, `transport`, `dayNumber`, `startTime`, `memo` 가운데 하나이고, 고치거나 옮긴 기록이 아니면 null이다. `folderId`와 `tagId`의 값은 번호가 아니라 그때의 이름이다. `targetName`은 바꾼 뒤의 이름이다. `nickname`은 지금 닉네임이며, 나가거나 내보낸 사람도 보낸다. `memberId`는 API-11의 `members`의 `id`와 같은 일행 번호다. 닉네임이 겹쳐도 사람을 구분하는 데 쓰며, `members`에 없으면 나가거나 내보낸 사람이다. API-11에는 기록을 넣지 않는다. 화면은 목록을 열 때 부르고, 열어 둔 동안 `version`이 바뀌면 첫 쪽을 다시 부른다 💡.
 
 에러: `INVALID_INPUT`
 

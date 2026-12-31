@@ -99,6 +99,9 @@ erDiagram
 | country | CHAR(2) | NOT NULL, 기본 KR | 여행지 나라. P0는 모두 KR, 일본을 더할 때 JP를 쓴다 |
 | start_date | DATE | NULL 가능 | 여행 시작일. 종료일과 함께 있거나 함께 없다 |
 | end_date | DATE | NULL 가능 | 여행 종료일. 시작일부터 30일까지 |
+| departure | VARCHAR(10) | NULL 가능 | 출발지 이름. 티켓에 보인다 💡 |
+| destination | VARCHAR(10) | NULL 가능 | 도착지 이름. 티켓에 보인다 💡 |
+| transport | VARCHAR(10) | NULL 가능, CHECK `ck_rooms_transport` IN (PLANE, TRAIN, BUS, CAR, SHIP) | 타고 가는 것. 티켓의 그림과 색을 정한다 💡 |
 | link_role | VARCHAR(10) | NOT NULL, CHECK `ck_rooms_link_role` IN (EDITOR, VIEWER), 기본 VIEWER | 링크로 들어온 사람의 권한. EDITOR, VIEWER |
 | version | BIGINT | NOT NULL, 기본 1 | 바뀔 때마다 1씩 오르는 번호. WebSocket 신호와 API-11에서 바뀐 것을 알아차리는 데 쓴다 |
 | created_at | DATETIME(3) | NOT NULL | 만든 때 (UTC) |
